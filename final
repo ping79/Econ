@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>第 18 組｜台灣失業率分析簡報</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", system-ui, -apple-system, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 24px;
+      background: #0f172a;
+      color: #fff;
+    }
+    .brand {
+      font-weight: 600;
+      font-size: 15px;
+      letter-spacing: 0.02em;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    button {
+      border: 0;
+      border-radius: 8px;
+      padding: 7px 14px;
+      background: #2563eb;
+      color: #fff;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    button:hover { background: #1d4ed8; }
+    #pageIndicator {
+      min-width: 56px;
+      text-align: center;
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+      color: #cbd5e1;
+    }
+    .deck-wrap {
+      max-width: 1120px;
+      margin: 32px auto;
+      padding: 0 16px;
+    }
+    .slide {
+      display: none;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 44px;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
+    }
+    .slide.active {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .cover {
+      justify-content: center;
+      gap: 20px;
+    }
+    .badge {
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      color: #2563eb;
+      font-weight: 700;
+    }
+    h1 {
+      margin: 0;
+      font-size: 46px;
+      line-height: 1.2;
+    }
+    .subtitle {
+      margin: 0;
+      color: #475569;
+      font-size: 20px;
+    }
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-top: 8px;
+    }
+    .kpi {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .kpi span {
+      display: block;
+      color: #64748b;
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+    .kpi strong {
+      font-size: 34px;
+      color: #0f172a;
+    }
+    .slide-head span {
+      color: #2563eb;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.04em;
+    }
+    .slide-head h2 {
+      margin: 6px 0 0;
+      font-size: 28px;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    .chart-card, .notes-card, .card, .step {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 22px;
+    }
+    .chart-title {
+      font-weight: 600;
+      color: #334155;
+    }
+    .bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 14px;
+      height: 240px;
+      margin-top: 16px;
+      padding-top: 24px;
+    }
+    .bar-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+      gap: 6px;
+    }
+    .bar-item small {
+      font-size: 12px;
+      color: #334155;
+      font-weight: 600;
+    }
+    .bar {
+      width: 100%;
+      background: #2563eb;
+      border-radius: 8px 8px 0 0;
+    }
+    .bar.est {
+      background: #0ea5e9;
+    }
+    .bar-item span {
+      font-size: 13px;
+      color: #475569;
+    }
+    .notes-card h3, .card h3, .card h4 {
+      margin: 0 0 10px;
+    }
+    .notes-card ul {
+      margin: 0;
+      padding-left: 20px;
+      line-height: 1.8;
+      color: #334155;
+    }
+    .card p, .step p {
+      margin: 0;
+      line-height: 1.7;
+      color: #334155;
+    }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    .step strong {
+      display: block;
+      font-size: 18px;
+      margin-bottom: 8px;
+      color: #0f172a;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">第 18 組 · 台灣失業率分析簡報 (16:9)</div>
+    <div class="controls">
+      <button id="prevBtn" type="button">上一頁</button>
+      <span id="pageIndicator">1 / 6</span>
+      <button id="nextBtn" type="button">下一頁</button>
+    </div>
+  </header>
+
+  <main class="deck-wrap">
+    <section class="slide cover active">
+      <div class="badge">GROUP 18 · MACROECONOMICS</div>
+      <h1>台灣失業率分析簡報</h1>
+      <p class="subtitle">2026 年 11 月最新數據解讀、結構兩極化觀察與 12 月預測</p>
+      <div class="kpi-row">
+        <div class="kpi"><span>11月失業率</span><strong>3.31%</strong></div>
+        <div class="kpi"><span>市場預期落差</span><strong>-0.04%</strong></div>
+        <div class="kpi"><span>12月預測</span><strong>3.28%</strong></div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-head">
+        <span>01 / AI 看法</span>
+        <h2>2026 年 11 月數據與近六個月走勢</h2>
+      </div>
+      <div class="two-col">
+        <div class="chart-card">
+          <div class="chart-title">近六個月失業率走勢 (%)</div>
+          <div class="bars" id="trendBars"></div>
+        </div>
+        <div class="notes-card">
+          <h3>AI 核心解讀</h3>
+          <ul>
+            <li>7 月（3.45%）至 11 月（3.31%）呈連續收斂，未見系統性反轉。</li>
+            <li>暑期畢業季與離退潮逐步消化，總體動能偏穩。</li>
+            <li>需留意非勞動力退出與兼職品質未納入單一比率。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-head">
+        <span>02 / 自己的看法</span>
+        <h2>主要部門就業人數年增減（結構兩極化）</h2>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <h3>內需服務業：撐盤與缺工並存</h3>
+          <p>餐飲、旅宿、零售與活動帶動人力吸納，但高流動率與工時體感仍待改善。</p>
+        </div>
+        <div class="card">
+          <h3>製造與外需部門：審慎觀望</h3>
+          <p>訂單與庫存調整下，企業偏向加班或短期派遣，正職擴張步調落後，存在技能落差。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-head">
+        <span>03 / 觀點交鋒</span>
+        <h2>AI 看法 v.s. 自己的看法 &amp; 預期落差</h2>
+      </div>
+      <div class="compare-grid">
+        <div class="card">
+          <h3>AI（總體雷達）</h3>
+          <p>聚焦 3.31% 優於預期（<strong>-0.04%</strong>）與下行斜率，結論偏正向。</p>
+        </div>
+        <div class="card">
+          <h3>第 18 組（結構顯微鏡）</h3>
+          <p>拆解落差主因：內需回補、企業囤積人力、市場保守定錨；提醒轉職摩擦。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-head">
+        <span>04 / 預測方式與邏輯推理</span>
+        <h2>季節性趨勢外推法（四步推理）</h2>
+      </div>
+      <div class="steps">
+        <div class="step"><strong>1. 定錨</strong><p>以 11 月 3.31% 為起點。</p></div>
+        <div class="step"><strong>2. 校準</strong><p>確認 7–11 月斜率與 -0.04% 落差。</p></div>
+        <div class="step"><strong>3. 加權</strong><p>套用年底 12 月季節性調整。</p></div>
+        <div class="step"><strong>4. 輸出</strong><p>保守抓 -0.03% 至 3.28%。</p></div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-head">
+        <span>05 / 數據與資訊依據</span>
+        <h2>為何預測 12 月續降至 3.28%？</h2>
+      </div>
+      <div class="grid-4">
+        <div class="card"><h4>年底節慶</h4><p>耶誕、跨年、尾牙帶動服務與物流人力。</p></div>
+        <div class="card"><h4>春節備貨</h4><p>供應鏈與倉儲提前因應檔期。</p></div>
+        <div class="card"><h4>官方定調</h4><p>宏觀基調偏穩，企業少見大幅縮編。</p></div>
+        <div class="card"><h4>風險情境</h4><p>樂觀 3.25–3.27%｜基準 3.28%｜上修 3.31–3.35%。</p></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const series = [
+      { label: "7月", value: 3.45, est: false },
+      { label: "8月", value: 3.40, est: false },
+      { label: "9月", value: 3.36, est: false },
+      { label: "10月", value: 3.35, est: false },
+      { label: "11月", value: 3.31, est: false },
+      { label: "12月(估)", value: 3.28, est: true },
+    ];
+
+    const barsEl = document.getElementById("trendBars");
+    const maxVal = Math.max(...series.map((d) => d.value));
+    series.forEach((d) => {
+      const wrap = document.createElement("div");
+      wrap.className = "bar-item";
+      const pct = Math.round((d.value / maxVal) * 100);
+      wrap.innerHTML = `
+        <small>${d.value.toFixed(2)}%</small>
+        <div class="bar ${d.est ? "est" : ""}" style="height:${pct}%"></div>
+        <span>${d.label}</span>
+      `;
+      barsEl.appendChild(wrap);
+    });
+
+    const slides = [...document.querySelectorAll(".slide")];
+    let current = 0;
+
+    function renderSlide() {
+      slides.forEach((s, i) => s.classList.toggle("active", i === current));
+      document.getElementById("pageIndicator").textContent = `${current + 1} / ${slides.length}`;
+    }
+
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      current = (current - 1 + slides.length) % slides.length;
+      renderSlide();
+    });
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      current = (current + 1) % slides.length;
+      renderSlide();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") document.getElementById("nextBtn").click();
+      if (e.key === "ArrowLeft") document.getElementById("prevBtn").click();
+    });
+
+    renderSlide();
+  </script>
+</body>
+</html>
